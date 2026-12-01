@@ -1,0 +1,17 @@
+{
+  "name": "Mış — imposter söz oyunu",
+  "short_name": "Mış",
+  "description": "Hamı sözü bilir. Biri isə bilirmiş kimi edir.",
+  "lang": "az",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160f27",
+  "theme_color": "#160f27",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
