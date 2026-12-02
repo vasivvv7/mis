@@ -181,6 +181,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--saffron); o
   padding: 22px max(16px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   animation: up .25s cubic-bezier(.2,.8,.2,1) both;
 }
+.sheet.adultwarn { border-top: 4px solid var(--pom); }
+.badge18 { align-self: flex-start; font: 900 28px var(--display); color: #fff; background: var(--pom); padding: 6px 14px; border-radius: 12px; }
 @keyframes up { from { transform: translateY(100%); } }
 .banner h1 { font-size: clamp(28px, 9vw, 40px); font-weight: 900; }
 .words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -606,7 +608,13 @@ function render() {
       <h2>Oyunu bitirək?</h2><p class="muted">Bu raund xal yazılmadan dayanacaq.</p>
       <button class="btn red" data-a="stopshow">Mış-ı göstər və bitir</button>
       <button class="btn ghost" data-a="stophome">Ana səhifəyə çıx</button>
-      <button class="btn" data-a="stay">Oyuna qayıt</button></div>` : '');
+      <button class="btn" data-a="stay">Oyuna qayıt</button></div>` : '')
+    + (S.adultWarn ? `<div class="sheet-bg" data-a="adultno"></div><div class="sheet adultwarn" role="dialog" aria-label="18+ xəbərdarlığı">
+      <div class="badge18">18+</div><h2>18+ modu açıqdır</h2>
+      <p class="muted">Sözlər arasında böyüklər üçün açıq-saçıq sözlər ola bilər. Oyunçuların hamısı 18 yaşdan böyükdür?</p>
+      <button class="btn red" data-a="adultok">Hə, davam et</button>
+      <button class="btn ghost" data-a="adultoff">18+-ı söndür və başla</button>
+      <button class="link" data-a="adultno">Geri</button></div>` : '');
   if (S.screen === 'setup') bindSetup();
   if (S.screen === 'show') bindCard();
   if (S.screen === 'talk') runTimer();
@@ -678,8 +686,12 @@ const ACT = {
   play: () => {
     S.players = S.players.map(s => s.trim()).filter(Boolean);
     if (S.players.length < 3) return go('setup');
+    if (S.cfg.cats.includes('adult')) { S.adultWarn = true; return render(); }
     save(); newRound();
   },
+  adultok: () => { S.adultWarn = false; save(); newRound(); },
+  adultoff: () => { S.adultWarn = false; S.cfg.cats = S.cfg.cats.filter(x => x !== 'adult'); if (!S.cfg.cats.length) S.cfg.cats = [...SAFE_IDS]; save(); newRound(); },
+  adultno: () => { S.adultWarn = false; render(); },
   add: () => { S.players.push(''); save(); render(); const l = document.getElementById('p' + (S.players.length - 1)); l && l.focus(); },
   del: el => { S.players.splice(+el.dataset.i, 1); save(); render(); },
   'mis-': () => { S.cfg.mis = Math.max(1, S.cfg.mis - 1); save(); render(); },
