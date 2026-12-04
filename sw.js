@@ -1,6 +1,6 @@
 // Mış offline support: the game page and icons are cached on first visit,
 // fonts are cached the first time they load. Network first for the page so updates arrive.
-const CACHE = 'mis-v2';
+const CACHE = 'mis-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

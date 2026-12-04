@@ -7,6 +7,7 @@ Bir telefon əl-əl gəzir: hər kəs öz kartını gizlicə açır, hamıya eyn
 - 3–20 oyunçu, 1 telefon, internetsiz də işləyir (bir dəfə açıldıqdan sonra)
 - Klassik və Gizli rejim, bir neçə Mış
 - 15 kateqoriya (18+ daxil, avtomatik bağlı)
+- 3 dil: Azərbaycan, Русский, English (interfeys və bütün sözlər)
 - Xallar telefonda yadda qalır
 
 Bütün oyun bir fayldır: `index.html`. GitHub Pages ilə yayımlanır.

@@ -203,6 +203,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--saffron); o
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .topbar .mini { font: 900 20px var(--display); }
 .topbar .mini .s { color: var(--pom); }
+.langs { display: flex; gap: 6px; }
+.lang { appearance: none; border: 2px solid var(--line); background: transparent; color: var(--dim); font: 800 13px var(--body); letter-spacing: .06em; padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+.lang.on { background: var(--mist); color: var(--ink); border-color: var(--mist); }
 .link { appearance: none; background: none; border: 0; color: var(--dim); font: 700 14px var(--body); cursor: pointer; padding: 8px 0; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -286,6 +289,148 @@ const CATS = [
 ];
 const SAFE_IDS = CATS.filter(c => !c.adult).map(c => c.id);
 
+// Russian and English word bank: same ids and pair order as CATS above.
+const TR = {
+  ru: {
+    yemek: ['Еда и напитки', [['Плов','Макароны'],['Долма','Кутабы'],['Дюшбара','Хингал'],['Пахлава','Шекербура'],['Довга','Айран'],['Пити','Бозбаш'],['Кебаб','Котлета'],['Чай','Кофе'],['Мёд','Варенье'],['Лаваш','Тандырный хлеб'],['Пицца','Бургер'],['Мороженое','Торт'],['Яичница','Кюкю'],['Наршараб','Кетчуп'],['Шоколад','Конфета'],['Арбуз','Дыня'],['Гранат','Яблоко'],['Лимон','Апельсин']]],
+    heyvan: ['Животные', [['Кошка','Собака'],['Лошадь','Осёл'],['Лев','Тигр'],['Орёл','Сокол'],['Верблюд','Жираф'],['Медведь','Волк'],['Дельфин','Акула'],['Змея','Ящерица'],['Обезьяна','Белка'],['Слон','Носорог'],['Курица','Индюк'],['Лягушка','Черепаха'],['Пчела','Муха'],['Заяц','Мышь'],['Пингвин','Чайка'],['Корова','Буйвол'],['Овца','Коза'],['Лиса','Шакал']]],
+    vetan: ['Азербайджан', [['Девичья башня','Дворец Ширваншахов'],['Пламенные башни','Телебашня'],['Бульвар','Площадь фонтанов'],['Центр Гейдара Алиева','Центр мугама'],['Янардаг','Атешгях'],['Гобустан','Грязевые вулканы'],['Шеки','Габала'],['Губа','Гусар'],['Ленкорань','Астара'],['Нахчыван','Гянджа'],['Шахдаг','Туфандаг'],['Гёйгёль','Маралгёль'],['Шуша','Кельбаджар'],['Ичеришехер','Улица Низами'],['Новруз','Новый год'],['Мугам','Мейхана'],['Тар','Кяманча'],['Ковёр','Палас']]],
+    pese: ['Профессии', [['Врач','Медсестра'],['Учитель','Директор'],['Повар','Официант'],['Полицейский','Солдат'],['Пилот','Стюардесса'],['Таксист','Водитель автобуса'],['Парикмахер','Портной'],['Певец','Актёр'],['Футболист','Тренер'],['Садовник','Фермер'],['Мясник','Пекарь'],['Стоматолог','Окулист'],['Программист','Дизайнер'],['Журналист','Блогер'],['Адвокат','Нотариус'],['Сантехник','Электрик'],['Космонавт','Учёный'],['Фотограф','Художник']]],
+    esya: ['Вещи в доме', [['Телефон','Планшет'],['Телевизор','Компьютер'],['Холодильник','Стиральная машина'],['Зонт','Шляпа'],['Часы','Браслет'],['Очки','Маска'],['Самовар','Чайник'],['Стакан армуду','Чашка'],['Зеркало','Окно'],['Подушка','Одеяло'],['Ключ','Замок'],['Ножницы','Нож'],['Зубная щётка','Расчёска'],['Книга','Журнал'],['Сумка','Чемодан'],['Свеча','Фонарик'],['Пылесос','Веник'],['Утюг','Фен']]],
+    eylence: ['Спорт и развлечения', [['Футбол','Баскетбол'],['Шахматы','Нарды'],['Бокс','Борьба'],['Плавание','Дайвинг'],['Теннис','Бадминтон'],['Волейбол','Гандбол'],['Велосипед','Скейтборд'],['Коньки','Лыжи'],['Кино','Театр'],['Свадьба','День рождения'],['Караоке','Концерт'],['Боулинг','Бильярд'],['Домино','Лото'],['Марафон','Йога'],['Пикник','Кемпинг'],['Луна-парк','Аквапарк']]],
+    yer: ['Места', [['Больница','Аптека'],['Школа','Университет'],['Аэропорт','Вокзал'],['Пляж','Бассейн'],['Ресторан','Чайхана'],['Базар','Супермаркет'],['Библиотека','Книжный магазин'],['Зоопарк','Цирк'],['Банк','Почта'],['Парикмахерская','Салон красоты'],['Баня','Сауна'],['Парк','Лес'],['Музей','Галерея'],['Стадион','Спортзал'],['Корабль','Самолёт'],['Космическая станция','Подводная лодка'],['Метро','Автобус'],['Деревня','Горное пастбище']]],
+    olke: ['Страны и города', [['Турция','Греция'],['Италия','Испания'],['Франция','Германия'],['Япония','Китай'],['Египет','ОАЭ'],['Бразилия','Аргентина'],['США','Канада'],['Индия','Таиланд'],['Париж','Лондон'],['Стамбул','Анталья'],['Тбилиси','Батуми'],['Дубай','Доха'],['Рим','Венеция'],['Нью-Йорк','Лос-Анджелес'],['Москва','Санкт-Петербург'],['Баку','Сумгаит']]],
+    geyim: ['Одежда', [['Рубашка','Футболка'],['Брюки','Джинсы'],['Туфли','Кроссовки'],['Шапка','Кепка'],['Пиджак','Пальто'],['Ремень','Галстук'],['Шарф','Перчатки'],['Юбка','Платье'],['Носки','Тапочки'],['Костюм','Смокинг'],['Пижама','Халат'],['Сапоги','Сандалии'],['Кольцо','Серьги'],['Ожерелье','Браслет'],['Солнечные очки','Панама'],['Кялагаи','Косынка']]],
+    neqliyyat: ['Транспорт', [['Машина','Мотоцикл'],['Поезд','Трамвай'],['Вертолёт','Самолёт'],['Яхта','Лодка'],['Грузовик','Экскаватор'],['Ракета','Спутник'],['Скутер','Самокат'],['Скорая помощь','Пожарная машина'],['Лимузин','Джип'],['Воздушный шар','Парашют'],['Канатная дорога','Лифт'],['Такси','Маршрутка'],['Трактор','Комбайн'],['Подводная лодка','Корабль']]],
+    adet: ['Праздники и обычаи', [['Бросание папахи','Подслушивание у двери'],['Ночь хны','Помолвка'],['Сватовство','Свадьба'],['Семени','Шекербура'],['Коса','Кечал'],['Костёр','Фейерверк'],['Бой яйцами','Гадание у двери'],['Дед Мороз','Снегурочка'],['Подарок','Сюрприз'],['Свадебная машина','Свадебный кортеж'],['Халай','Яллы'],['Лезгинка','Теракема'],['Праздничный стол','Праздничный торт'],['Курбан-байрам','Рамазан-байрам'],['Вторник Новруза','Канун праздника']]],
+    nagil: ['Сказки и герои', [['Джыртдан','Мелик Мамед'],['Тык-тык ханум','Хитрая лиса'],['Кёроглу','Деде Горгуд'],['Молла Насреддин','Бехлул Даненде'],['Лейли и Меджнун','Асли и Керем'],['Гёйчек Фатма','Золушка'],['Супермен','Бэтмен'],['Человек-паук','Железный человек'],['Шрек','Фиона'],['Том','Джерри'],['Аладдин','Джинн'],['Пиноккио','Чиполлино'],['Красная Шапочка','Серый волк'],['Див','Дракон'],['Гарри Поттер','Гермиона'],['Микки Маус','Дональд Дак']]],
+    texno: ['Телефон и интернет', [['Instagram','TikTok'],['WhatsApp','Telegram'],['YouTube','Netflix'],['Селфи','Сторис'],['Wi-Fi','Bluetooth'],['Пароль','PIN-код'],['Эмодзи','Стикер'],['Пауэрбанк','Зарядка'],['Наушники','Колонка'],['Ноутбук','Планшет'],['Google','Википедия'],['Робот','Искусственный интеллект'],['Игровая приставка','Джойстик'],['Смарт-часы','Фитнес-браслет'],['Голосовое сообщение','Видеозвонок'],['Лайк','Комментарий']]],
+    tebiet: ['Природа и погода', [['Море','Озеро'],['Водопад','Родник'],['Гора','Холм'],['Пустыня','Степь'],['Снег','Град'],['Дождь','Туман'],['Радуга','Молния'],['Вулкан','Землетрясение'],['Солнце','Луна'],['Звезда','Планета'],['Дуб','Платан'],['Роза','Тюльпан'],['Пещера','Обрыв'],['Остров','Полуостров'],['Ветер','Буря'],['Каспийское море','Чёрное море']]],
+    adult: ['18+', [['Дилдо','Вибратор'],['Сиськи','Жопа'],['Киска','Член'],['Пизда','Хуй'],['Секс','Мастурбация'],['Оргазм','Эрекция'],['Оральный секс','Анальный секс'],['Порно','OnlyFans'],['Pornhub','Brazzers'],['Презерватив','Смазка'],['Наручники','Плётка'],['Стриптиз','Лэп-дэнс'],['Тройничок','Групповуха'],['Нюдсы','Секси-селфи'],['Камасутра','Поза в сексе'],['Секс-шоп','Аптека'],['Засос','След от помады'],['Секс на одну ночь','Любовница'],['Фетиш','Фантазия'],['Девственница','Опытная'],['Лифчик','Стринги'],['Сперма','Слюна'],['Заниматься любовью','Целоваться'],['Эротический журнал','Эротический фильм'],['Шлюха','Сутенёр'],['Виагра','Энергетик'],['Измена','Ревность'],['Мальчишник','Стриптизёр'],['Секс-игрушка','Массажное масло'],['Кровать','Душ']]],
+  },
+  en: {
+    yemek: ['Food & drinks', [['Plov','Pasta'],['Dolma','Qutab'],['Dushbara','Khingal'],['Baklava','Shekerbura'],['Dovga','Ayran'],['Piti','Bozbash'],['Kebab','Cutlet'],['Tea','Coffee'],['Honey','Jam'],['Lavash','Tandoor bread'],['Pizza','Burger'],['Ice cream','Cake'],['Omelette','Kuku'],['Pomegranate sauce','Ketchup'],['Chocolate','Candy'],['Watermelon','Melon'],['Pomegranate','Apple'],['Lemon','Orange']]],
+    heyvan: ['Animals', [['Cat','Dog'],['Horse','Donkey'],['Lion','Tiger'],['Eagle','Falcon'],['Camel','Giraffe'],['Bear','Wolf'],['Dolphin','Shark'],['Snake','Lizard'],['Monkey','Squirrel'],['Elephant','Rhino'],['Chicken','Turkey'],['Frog','Turtle'],['Bee','Fly'],['Rabbit','Mouse'],['Penguin','Seagull'],['Cow','Buffalo'],['Sheep','Goat'],['Fox','Jackal']]],
+    vetan: ['Azerbaijan', [['Maiden Tower','Shirvanshahs’ Palace'],['Flame Towers','TV Tower'],['Boulevard','Fountain Square'],['Heydar Aliyev Center','Mugham Center'],['Yanar Dag','Ateshgah'],['Gobustan','Mud volcanoes'],['Shaki','Gabala'],['Guba','Gusar'],['Lankaran','Astara'],['Nakhchivan','Ganja'],['Shahdag','Tufandag'],['Goygol','Maralgol'],['Shusha','Kalbajar'],['Old City','Nizami Street'],['Novruz','New Year'],['Mugham','Meykhana'],['Tar','Kamancha'],['Carpet','Palas rug']]],
+    pese: ['Jobs', [['Doctor','Nurse'],['Teacher','Principal'],['Chef','Waiter'],['Police officer','Soldier'],['Pilot','Flight attendant'],['Taxi driver','Bus driver'],['Barber','Tailor'],['Singer','Actor'],['Footballer','Coach'],['Gardener','Farmer'],['Butcher','Baker'],['Dentist','Eye doctor'],['Programmer','Designer'],['Journalist','Blogger'],['Lawyer','Notary'],['Plumber','Electrician'],['Astronaut','Scientist'],['Photographer','Painter']]],
+    esya: ['Household items', [['Phone','Tablet'],['TV','Computer'],['Fridge','Washing machine'],['Umbrella','Hat'],['Watch','Bracelet'],['Glasses','Mask'],['Samovar','Kettle'],['Armudu glass','Cup'],['Mirror','Window'],['Pillow','Blanket'],['Key','Lock'],['Scissors','Knife'],['Toothbrush','Comb'],['Book','Magazine'],['Bag','Suitcase'],['Candle','Flashlight'],['Vacuum cleaner','Broom'],['Iron','Hair dryer']]],
+    eylence: ['Sports & fun', [['Football','Basketball'],['Chess','Backgammon'],['Boxing','Wrestling'],['Swimming','Diving'],['Tennis','Badminton'],['Volleyball','Handball'],['Bicycle','Skateboard'],['Ice skates','Skis'],['Cinema','Theatre'],['Wedding','Birthday'],['Karaoke','Concert'],['Bowling','Billiards'],['Dominoes','Lotto'],['Marathon','Yoga'],['Picnic','Camping'],['Amusement park','Water park']]],
+    yer: ['Places', [['Hospital','Pharmacy'],['School','University'],['Airport','Train station'],['Beach','Pool'],['Restaurant','Teahouse'],['Bazaar','Supermarket'],['Library','Bookshop'],['Zoo','Circus'],['Bank','Post office'],['Barbershop','Beauty salon'],['Bathhouse','Sauna'],['Park','Forest'],['Museum','Gallery'],['Stadium','Gym'],['Ship','Plane'],['Space station','Submarine'],['Metro','Bus'],['Village','Mountain pasture']]],
+    olke: ['Countries & cities', [['Turkey','Greece'],['Italy','Spain'],['France','Germany'],['Japan','China'],['Egypt','UAE'],['Brazil','Argentina'],['USA','Canada'],['India','Thailand'],['Paris','London'],['Istanbul','Antalya'],['Tbilisi','Batumi'],['Dubai','Doha'],['Rome','Venice'],['New York','Los Angeles'],['Moscow','Saint Petersburg'],['Baku','Sumgait']]],
+    geyim: ['Clothes', [['Shirt','T-shirt'],['Trousers','Jeans'],['Shoes','Sneakers'],['Hat','Cap'],['Jacket','Coat'],['Belt','Tie'],['Scarf','Gloves'],['Skirt','Dress'],['Socks','Slippers'],['Suit','Tuxedo'],['Pajamas','Bathrobe'],['Boots','Sandals'],['Ring','Earrings'],['Necklace','Bracelet'],['Sunglasses','Sun hat'],['Kelaghayi scarf','Headscarf']]],
+    neqliyyat: ['Transport', [['Car','Motorcycle'],['Train','Tram'],['Helicopter','Plane'],['Yacht','Boat'],['Truck','Excavator'],['Rocket','Satellite'],['Scooter','Kick scooter'],['Ambulance','Fire truck'],['Limousine','Jeep'],['Hot-air balloon','Parachute'],['Cable car','Elevator'],['Taxi','Minibus'],['Tractor','Combine harvester'],['Submarine','Ship']]],
+    adet: ['Holidays & traditions', [['Hat throwing','Door eavesdropping'],['Henna night','Engagement'],['Matchmaking','Wedding'],['Samani','Shekerbura'],['Kosa','Kechal'],['Bonfire','Fireworks'],['Egg tapping','Eavesdrop fortune-telling'],['Grandfather Frost','Snow Maiden'],['Gift','Surprise'],['Bridal car','Wedding convoy'],['Halay dance','Yalli dance'],['Lezginka','Tarakama'],['Holiday table','Birthday cake'],['Eid al-Adha','Eid al-Fitr'],['Novruz Tuesday','Holiday eve']]],
+    nagil: ['Tales & heroes', [['Jirtdan','Malik Mammad'],['Tiq-tiq Khanum','Sly Fox'],['Koroglu','Dede Gorgud'],['Molla Nasreddin','Bahlul Danende'],['Leyli and Majnun','Asli and Kerem'],['Goychek Fatma','Cinderella'],['Superman','Batman'],['Spider-Man','Iron Man'],['Shrek','Fiona'],['Tom','Jerry'],['Aladdin','Genie'],['Pinocchio','Cipollino'],['Little Red Riding Hood','Big Bad Wolf'],['Div (giant)','Dragon'],['Harry Potter','Hermione'],['Mickey Mouse','Donald Duck']]],
+    texno: ['Phone & internet', [['Instagram','TikTok'],['WhatsApp','Telegram'],['YouTube','Netflix'],['Selfie','Story'],['Wi-Fi','Bluetooth'],['Password','PIN code'],['Emoji','Sticker'],['Power bank','Charger'],['Headphones','Speaker'],['Laptop','Tablet'],['Google','Wikipedia'],['Robot','Artificial intelligence'],['Game console','Joystick'],['Smartwatch','Fitness band'],['Voice message','Video call'],['Like','Comment']]],
+    tebiet: ['Nature & weather', [['Sea','Lake'],['Waterfall','Spring'],['Mountain','Hill'],['Desert','Steppe'],['Snow','Hail'],['Rain','Fog'],['Rainbow','Lightning'],['Volcano','Earthquake'],['Sun','Moon'],['Star','Planet'],['Oak','Plane tree'],['Rose','Tulip'],['Cave','Cliff'],['Island','Peninsula'],['Wind','Storm'],['Caspian Sea','Black Sea']]],
+    adult: ['18+', [['Dildo','Vibrator'],['Boobs','Ass'],['Pussy','Dick'],['Cunt','Cock'],['Sex','Masturbation'],['Orgasm','Erection'],['Oral sex','Anal sex'],['Porn','OnlyFans'],['Pornhub','Brazzers'],['Condom','Lube'],['Handcuffs','Whip'],['Striptease','Lap dance'],['Threesome','Group sex'],['Nudes','Sexy selfie'],['Kama Sutra','Sex position'],['Sex shop','Pharmacy'],['Hickey','Lipstick mark'],['One-night stand','Mistress'],['Fetish','Fantasy'],['Virgin','Experienced'],['Bra','Thong'],['Sperm','Spit'],['Making love','Making out'],['Erotic magazine','Erotic movie'],['Hooker','Pimp'],['Viagra','Energy drink'],['Cheating','Jealousy'],['Bachelor party','Stripper'],['Sex toy','Massage oil'],['Bed','Shower']]],
+  },
+};
+
+// ---------- languages ----------
+const LANGS = [['az', 'AZ'], ['ru', 'RU'], ['en', 'EN']];
+const L = {
+  az: {
+    tag: 'Hamı sözü bilir. Biri isə <em>bilirmiş</em> kimi edir.',
+    gram: '<b>-mış</b> — azərbaycan dilində "elə bil", "guya" mənası verən şəkilçi. Oyunda Mış sözü bilmir, amma bilirmiş kimi danışır.',
+    play: 'Oyuna başla', setup: 'Oyunçular və ayarlar', rules: 'Necə oynanılır?', back: 'Geri', lang: 'Dil',
+    r1: 'Bir telefon əl-əl gəzir. Hər kəs öz kartını gizlicə açır.',
+    r2: 'Hamıya eyni söz düşür. <b>Mış</b>-a isə söz düşmür — ya "Sən MIŞ-san" yazılır, ya da gizli rejimdə ona oxşar başqa söz düşür.',
+    r3: 'Növbə ilə hər kəs söz haqqında bir ipucu deyir. Çox açıq demə, Mış da eşidir!',
+    r4: 'Vaxt bitəndə hamı birlikdə Mış-ı seçir.', r5: 'Mış tutulsa, son şansı var: sözü tapsa, yenə qalib gəlir.',
+    points: 'Xallar', pointsT: 'Bilənlər qalib gəlsə: hər biri <b>+1</b><br>Mış qalib gəlsə: hər Mış <b>+2</b>',
+    modes: 'Rejimlər', modesT: '<b>Klassik</b> — Mış özünün Mış olduğunu bilir.<br><b>Gizli</b> — Mış-a oxşar söz düşür (məs. hamıya "Plov", ona "Makaron"). Mış olduğunu özü də bilmir!',
+    writePlayers: 'Oyunçuları yaz',
+    players: 'Oyunçular', nPeople: n => `${n} nəfər · ən az 3`, namePh: 'Ad', del: 'Sil', addPlayer: '+ Oyunçu əlavə et', dup: 'İki oyunçunun adı eynidir — fərqləndirin.',
+    howMany: 'Neçə Mış?', maxFor: (n, m) => `${n} oyunçuya ən çox ${m}`, moreHint: 'Daha çox Mış üçün oyunçu əlavə et (hər 2 oyunçuya 1 Mış).', less: 'Azalt', more: 'Artır',
+    mode: 'Rejim', classic: 'Klassik', classicD: 'Mış özünü bilir, sözü bilmir', under: 'Gizli', underD: 'Mış-a oxşar söz düşür, özü də bilmir',
+    hintTitle: 'Mış-a ipucu', hNone: 'Yoxdur', hNoneD: 'Heç nə görmür', hCat: 'Kateqoriya', hCatD: 'məs. Yemək', hNear: 'Yaxın söz', hNearD: 'məs. Plov → Makaron',
+    cats: 'Kateqoriyalar', selectAll: 'Hamısını seç', adultOn: '18+ açıqdır — uşaqlarla oynamayın', adultOnly: '18+ yalnız böyüklər üçün',
+    time: 'Müzakirə vaxtı', minutes: 'dəqiqə', resetScores: 'Xalları sıfırla',
+    turn: 'Növbə', giveIt: 'Telefonu ona ver. Başqaları ekrana baxmasın.', showCard: 'Kartımı göstər',
+    you: 'Sən', misSub: 'Sözü bilmirsən. Bilirmiş kimi et!', catHint: 'Kateqoriya', nearHint: 'Yaxın söz', yourWord: 'Sənin sözün', wordSub: 'Sözü açıq demə. Mış-ı tap.',
+    flip: 'Kartı çevir', tapOpen: 'Kartı açmaq üçün toxun', hideLast: 'Gizlət — hamı baxdı', hidePass: 'Gizlət və ötür',
+    nPlayers: n => `${n} oyunçu`, first: 'İlk danışan', clockwise: 'Saat əqrəbi istiqamətində hər kəs bir ipucu desin.', outList: 'Oyundan çıxıb',
+    pause: 'Fasilə', resume: 'Davam', plus30: '+30 san', toVote: 'Səsverməyə keç',
+    voteEye: 'Səsvermə', voteTitle: 'Kim Mış-dır?', voteSub: 'Birlikdə səs verin. Ən çox səs alanı seçin.', pickPlayer: 'Oyunçu seç', expose: n => `${n} — ifşa et`, tie: 'Səslər bərabərdir — 1 dəqiqə də danışaq',
+    lastChanceBtn: 'Son şans: sözü tapsın', seeResult: 'Nəticəyə bax', moreMis: 'Daha Mış var — davam', cont: 'Davam et',
+    wasMis: 'MIŞ idi!', wasntMis: 'Mış deyildi', theirWord: 'Onun sözü', stillHere: 'Mış hələ aranızdadır…',
+    lastChance: 'Son şans', guessSub: 'Telefonu ona ver. Hamının sözü hansı idi?', found: 'Tapdı!', notFound: 'Tapmadı!', word: 'Söz',
+    noPoints: 'Xal yazılmadı', stopped: 'Oyun dayandı', misWere: n => n > 1 ? 'Mış idilər' : 'Mış idi', caught: 'Mış tutuldu', escaped: 'Mış qaçdı',
+    civWin: 'Bilənlər qalib!', misWin: n => n > 1 ? 'Mışlar qalib!' : 'Mış qalib!', misWord: 'Mış-ın sözü', category: 'Kateqoriya', total: 'Ümumi hesab', nextRound: 'Növbəti raund',
+    quit: '✕ Oyunu bitir', quitTitle: 'Oyunu bitirək?', quitSub: 'Bu raund xal yazılmadan dayanacaq.', showEnd: 'Mış-ı göstər və bitir', toHome: 'Ana səhifəyə çıx', backToGame: 'Oyuna qayıt',
+    adultWarnT: '18+ modu açıqdır', adultWarn: 'Sözlər arasında böyüklər üçün açıq-saçıq sözlər ola bilər. Oyunçuların hamısı 18 yaşdan böyükdür?', adultOk: 'Hə, davam et', adultOff: '18+-ı söndür və başla',
+  },
+  ru: {
+    tag: 'Все знают слово. А один <em>делает вид</em>, что знает.',
+    gram: '<b>-mış</b> — азербайджанский суффикс со значением «будто бы», «якобы». Mış не знает слово, но делает вид, что знает.',
+    play: 'Начать игру', setup: 'Игроки и настройки', rules: 'Как играть?', back: 'Назад', lang: 'Язык',
+    r1: 'Один телефон передают по кругу. Каждый тайком открывает свою карту.',
+    r2: 'Всем выпадает одно и то же слово. А <b>Mış</b> слова не получает — у него написано «Ты MIŞ», или в тайном режиме ему выпадает похожее слово.',
+    r3: 'По очереди каждый говорит одну подсказку о слове. Не слишком прямо — Mış тоже слушает!',
+    r4: 'Когда время выйдет, все вместе выбирают, кто Mış.', r5: 'Если Mış пойман, у него есть последний шанс: угадает слово — всё равно победит.',
+    points: 'Очки', pointsT: 'Если побеждают знающие: каждому <b>+1</b><br>Если побеждает Mış: каждому Mış <b>+2</b>',
+    modes: 'Режимы', modesT: '<b>Классика</b> — Mış знает, что он Mış.<br><b>Тайный</b> — Mış получает похожее слово (например, всем «Плов», ему «Макароны»). Он даже не знает, что он Mış!',
+    writePlayers: 'Ввести игроков',
+    players: 'Игроки', nPeople: n => `${n} чел. · минимум 3`, namePh: 'Имя', del: 'Удалить', addPlayer: '+ Добавить игрока', dup: 'У двух игроков одинаковые имена — измените одно.',
+    howMany: 'Сколько Mış?', maxFor: (n, m) => `для ${n} игроков максимум ${m}`, moreHint: 'Для большего числа Mış добавьте игроков (1 Mış на каждых 2 игроков).', less: 'Меньше', more: 'Больше',
+    mode: 'Режим', classic: 'Классика', classicD: 'Mış знает, кто он, но не знает слово', under: 'Тайный', underD: 'Mış получает похожее слово и сам не знает, что он Mış',
+    hintTitle: 'Подсказка для Mış', hNone: 'Нет', hNoneD: 'Ничего не видит', hCat: 'Категория', hCatD: 'напр. Еда', hNear: 'Похожее слово', hNearD: 'напр. Плов → Макароны',
+    cats: 'Категории', selectAll: 'Выбрать все', adultOn: '18+ включено — не играйте с детьми', adultOnly: '18+ только для взрослых',
+    time: 'Время обсуждения', minutes: 'мин', resetScores: 'Сбросить очки',
+    turn: 'Ход', giveIt: 'Передайте телефон этому игроку. Остальные не смотрят.', showCard: 'Показать мою карту',
+    you: 'Ты', misSub: 'Ты не знаешь слово. Делай вид, что знаешь!', catHint: 'Категория', nearHint: 'Похожее слово', yourWord: 'Твоё слово', wordSub: 'Не называй слово прямо. Найди Mış.',
+    flip: 'Перевернуть карту', tapOpen: 'Нажмите, чтобы открыть карту', hideLast: 'Скрыть — все посмотрели', hidePass: 'Скрыть и передать',
+    nPlayers: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'игрок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'игрока' : 'игроков'}`, first: 'Первым говорит', clockwise: 'По часовой стрелке каждый говорит одну подсказку.', outList: 'Выбыли',
+    pause: 'Пауза', resume: 'Продолжить', plus30: '+30 сек', toVote: 'К голосованию',
+    voteEye: 'Голосование', voteTitle: 'Кто Mış?', voteSub: 'Голосуйте вместе. Выберите того, у кого больше голосов.', pickPlayer: 'Выберите игрока', expose: n => `${n} — разоблачить`, tie: 'Голоса поровну — поговорим ещё 1 минуту',
+    lastChanceBtn: 'Последний шанс: пусть угадает слово', seeResult: 'Посмотреть итог', moreMis: 'Есть ещё Mış — дальше', cont: 'Продолжить',
+    wasMis: 'Был MIŞ!', wasntMis: 'Не Mış', theirWord: 'Его слово', stillHere: 'Mış всё ещё среди вас…',
+    lastChance: 'Последний шанс', guessSub: 'Передайте ему телефон. Какое было слово у всех?', found: 'Угадал!', notFound: 'Не угадал!', word: 'Слово',
+    noPoints: 'Очки не записаны', stopped: 'Игра остановлена', misWere: n => n > 1 ? '— были Mış' : '— был Mış', caught: 'Mış пойман', escaped: 'Mış ускользнул',
+    civWin: 'Знающие победили!', misWin: n => n > 1 ? 'Mış победили!' : 'Mış победил!', misWord: 'Слово Mış', category: 'Категория', total: 'Общий счёт', nextRound: 'Следующий раунд',
+    quit: '✕ Закончить игру', quitTitle: 'Закончить игру?', quitSub: 'Раунд остановится без начисления очков.', showEnd: 'Показать Mış и закончить', toHome: 'На главную', backToGame: 'Вернуться в игру',
+    adultWarnT: 'Режим 18+ включён', adultWarn: 'Среди слов могут быть откровенные слова для взрослых. Всем игрокам есть 18?', adultOk: 'Да, продолжить', adultOff: 'Выключить 18+ и начать',
+  },
+  en: {
+    tag: 'Everyone knows the word. One of you just <em>pretends</em> to.',
+    gram: '<b>-mış</b> is an Azerbaijani suffix meaning “supposedly”, “as if”. Mış doesn’t know the word but acts like they do.',
+    play: 'Start game', setup: 'Players & settings', rules: 'How to play?', back: 'Back', lang: 'Language',
+    r1: 'One phone goes around the group. Everyone secretly opens their own card.',
+    r2: 'Everyone gets the same word. <b>Mış</b> doesn’t — their card says “You are MIŞ”, or in secret mode they get a similar word.',
+    r3: 'Take turns giving one clue about the word. Don’t make it too obvious — Mış is listening!',
+    r4: 'When time runs out, everyone votes together for who Mış is.', r5: 'If Mış is caught, they get one last chance: guess the word and still win.',
+    points: 'Points', pointsT: 'If the knowers win: <b>+1</b> each<br>If Mış wins: <b>+2</b> for each Mış',
+    modes: 'Modes', modesT: '<b>Classic</b> — Mış knows they are Mış.<br><b>Secret</b> — Mış gets a similar word (e.g. everyone gets “Plov”, they get “Pasta”). They don’t even know they are Mış!',
+    writePlayers: 'Add players',
+    players: 'Players', nPeople: n => `${n} players · at least 3`, namePh: 'Name', del: 'Remove', addPlayer: '+ Add player', dup: 'Two players have the same name — change one.',
+    howMany: 'How many Mış?', maxFor: (n, m) => `up to ${m} for ${n} players`, moreHint: 'Add players for more Mış (1 Mış per 2 players).', less: 'Fewer', more: 'More',
+    mode: 'Mode', classic: 'Classic', classicD: 'Mış knows who they are, not the word', under: 'Secret', underD: 'Mış gets a similar word and doesn’t know it',
+    hintTitle: 'Clue for Mış', hNone: 'None', hNoneD: 'Sees nothing', hCat: 'Category', hCatD: 'e.g. Food', hNear: 'Similar word', hNearD: 'e.g. Plov → Pasta',
+    cats: 'Categories', selectAll: 'Select all', adultOn: '18+ is on — don’t play with kids', adultOnly: '18+ is for adults only',
+    time: 'Discussion time', minutes: 'min', resetScores: 'Reset scores',
+    turn: 'Turn', giveIt: 'Hand them the phone. Nobody else looks.', showCard: 'Show my card',
+    you: 'You are', misSub: 'You don’t know the word. Act like you do!', catHint: 'Category', nearHint: 'Similar word', yourWord: 'Your word', wordSub: 'Don’t say it outright. Find Mış.',
+    flip: 'Flip the card', tapOpen: 'Tap to open your card', hideLast: 'Hide — everyone has seen it', hidePass: 'Hide and pass on',
+    nPlayers: n => `${n} players`, first: 'First to speak', clockwise: 'Going clockwise, everyone gives one clue.', outList: 'Out of the game',
+    pause: 'Pause', resume: 'Resume', plus30: '+30 sec', toVote: 'Go to the vote',
+    voteEye: 'Vote', voteTitle: 'Who is Mış?', voteSub: 'Vote together. Pick whoever gets the most votes.', pickPlayer: 'Pick a player', expose: n => `Expose ${n}`, tie: 'It’s a tie — talk for 1 more minute',
+    lastChanceBtn: 'Last chance: let them guess the word', seeResult: 'See the result', moreMis: 'More Mış left — continue', cont: 'Continue',
+    wasMis: 'was MIŞ!', wasntMis: 'wasn’t Mış', theirWord: 'Their word', stillHere: 'Mış is still among you…',
+    lastChance: 'Last chance', guessSub: 'Hand them the phone. What was everyone’s word?', found: 'Got it!', notFound: 'Missed it!', word: 'Word',
+    noPoints: 'No points recorded', stopped: 'Game stopped', misWere: n => n > 1 ? 'were Mış' : 'was Mış', caught: 'Mış caught', escaped: 'Mış got away',
+    civWin: 'The knowers win!', misWin: n => n > 1 ? 'The Mış win!' : 'Mış wins!', misWord: 'Mış’s word', category: 'Category', total: 'Total score', nextRound: 'Next round',
+    quit: '✕ End game', quitTitle: 'End the game?', quitSub: 'This round stops without points.', showEnd: 'Reveal Mış and end', toHome: 'Back to home', backToGame: 'Back to the game',
+    adultWarnT: '18+ mode is on', adultWarn: 'Some words may be explicit adult words. Is everyone playing over 18?', adultOk: 'Yes, continue', adultOff: 'Turn off 18+ and start',
+  },
+};
+const LANG = () => (L[S.cfg.lang] ? S.cfg.lang : 'az');
+const t = (k, ...a) => { const v = L[LANG()][k] ?? L.az[k]; return typeof v === 'function' ? v(...a) : v; };
+// first visit: Russian-language phones open in Russian, everyone else in Azerbaijani (many local phones are set to English)
+const guessLang = () => ((navigator.language || 'az').toLowerCase().startsWith('ru') ? 'ru' : 'az');
+// the word bank in the chosen language (same ids and pair order in every language)
+const catsIn = lang => CATS.map(c => lang === 'az' || !TR[lang] || !TR[lang][c.id] ? c : { ...c, name: TR[lang][c.id][0], pairs: TR[lang][c.id][1] });
+
 // ---------- helpers ----------
 const $app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -300,10 +445,10 @@ let actx;
 function beep(f = 660, d = .15, when = 0, type = 'triangle', vol = .2) {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    const tt = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05);
+    g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(vol, tt + .01); g.gain.exponentialRampToValueAtTime(.0001, tt + d);
+    o.connect(g).connect(actx.destination); o.start(tt); o.stop(tt + d + .05);
   } catch (e) {}
 }
 let wake = null;
@@ -314,7 +459,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const DEFAULT = {
   players: ['vasiv', 'vasivv', 'vasivvv', 'vasivvvv'],
   scores: {},
-  cfg: { mode: 'classic', mis: 1, cats: SAFE_IDS, hint: 'cat', minutes: 3, known: CATS.map(c => c.id) },
+  cfg: { mode: 'classic', mis: 1, cats: SAFE_IDS, hint: 'cat', minutes: 3, known: CATS.map(c => c.id), lang: guessLang() },
 };
 let S = { ...DEFAULT, screen: 'home', round: null };
 let timer = null;
@@ -328,12 +473,12 @@ function load() {
     // categories added in a later version are switched on automatically (except 18+)
     const known = Array.isArray(c.known) ? c.known : ['yemek', 'heyvan', 'vetan', 'pese', 'esya', 'eylence', 'yer', 'olke'];
     const fresh = SAFE_IDS.filter(id => !known.includes(id));
-    S.cfg = { ...DEFAULT.cfg, ...c, hint: c.hint === true ? 'cat' : c.hint === false ? 'none' : (['none', 'cat', 'near'].includes(c.hint) ? c.hint : 'cat'), known: CATS.map(x => x.id), cats: [...(c.cats || []), ...fresh].filter(id => CATS.some(x => x.id === id)) };
+    S.cfg = { ...DEFAULT.cfg, ...c, lang: L[c.lang] ? c.lang : 'az', hint: c.hint === true ? 'cat' : c.hint === false ? 'none' : (['none', 'cat', 'near'].includes(c.hint) ? c.hint : 'cat'), known: CATS.map(x => x.id), cats: [...(c.cats || []), ...fresh].filter(id => CATS.some(x => x.id === id)) };
   }
   if (!S.cfg.cats.length) S.cfg.cats = [...SAFE_IDS];
 }
 const maxMis = n => Math.max(1, Math.floor(n / 2));
-const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
+const catName = (id, lang = LANG()) => (catsIn(lang).find(c => c.id === id) || {}).name || '';
 
 function go(screen) {
   if (timer && screen !== 'talk') { clearInterval(timer); timer = null; }
@@ -343,13 +488,14 @@ function go(screen) {
 // ---------- round logic ----------
 function newRound() {
   const names = S.players.map(s => s.trim()).filter(Boolean);
+  const lang = LANG(), cats = catsIn(lang);
   const catId = pick(S.cfg.cats);
-  const cat = CATS.find(c => c.id === catId) || CATS[0];
+  const cat = cats.find(c => c.id === catId) || cats[0];
   const pair = pick(cat.pairs);
   const flip = Math.random() < .5;
   const misIdx = shuffle([...names.keys()]).slice(0, Math.min(S.cfg.mis, maxMis(names.length)));
   S.round = {
-    cat: cat.id, word: flip ? pair[1] : pair[0], fake: flip ? pair[0] : pair[1], mode: S.cfg.mode, hint: S.cfg.hint,
+    lang, cat: cat.id, word: flip ? pair[1] : pair[0], fake: flip ? pair[0] : pair[1], mode: S.cfg.mode, hint: S.cfg.hint,
     roles: names.map((name, i) => ({ name, mis: misIdx.includes(i), alive: true })),
     i: 0, first: null, left: S.cfg.minutes * 60, pick: null, out: null, guessed: null, winner: null, gained: {},
   };
@@ -385,43 +531,33 @@ function afterOut() {
 
 // ---------- screens ----------
 const logo = cls => `<span class="${cls}">MI<span class="s">Ş</span></span>`;
+const langPicker = () => `<div class="langs" role="group" aria-label="${t('lang')}">${LANGS.map(([k, n]) => `<button class="lang ${LANG() === k ? 'on' : ''}" data-a="lang" data-v="${k}">${n}</button>`).join('')}</div>`;
 const V = {
   home() {
     const has = S.players.filter(s => s.trim()).length >= 3;
     return `
+      <div class="topbar">${langPicker()}</div>
       <div class="logo">MI<span class="s">Ş</span></div>
-      <p class="tag">Hamı sözü bilir. Biri isə <em>bilirmiş</em> kimi edir.</p>
-      <p class="gram"><b>-mış</b> — azərbaycan dilində "elə bil", "guya" mənası verən şəkilçi. Oyunda Mış sözü bilmir, amma bilirmiş kimi danışır.</p>
+      <p class="tag">${t('tag')}</p>
+      <p class="gram">${t('gram')}</p>
       <div class="grow"></div>
       <div class="stack">
-        <button class="btn" data-a="play" ${has ? '' : 'disabled'}>Oyuna başla</button>
-        <button class="btn ghost" data-a="setup">Oyunçular və ayarlar</button>
-        <button class="link" data-a="rules">Necə oynanılır?</button>
+        <button class="btn" data-a="play" ${has ? '' : 'disabled'}>${t('play')}</button>
+        <button class="btn ghost" data-a="setup">${t('setup')}</button>
+        <button class="link" data-a="rules">${t('rules')}</button>
       </div>`;
   },
 
   rules() {
     return `
-      <div class="topbar"><div class="mini">${logo('')}</div><button class="link" data-a="home">Geri</button></div>
-      <h2>Necə oynanılır?</h2>
+      <div class="topbar"><div class="mini">${logo('')}</div><button class="link" data-a="home">${t('back')}</button></div>
+      <h2>${t('rules')}</h2>
       <div class="rules">
-        <ol>
-          <li>Bir telefon əl-əl gəzir. Hər kəs öz kartını gizlicə açır.</li>
-          <li>Hamıya eyni söz düşür. <b>Mış</b>-a isə söz düşmür — ya "Sən MIŞ-san" yazılır, ya da gizli rejimdə ona oxşar başqa söz düşür.</li>
-          <li>Növbə ilə hər kəs söz haqqında bir ipucu deyir. Çox açıq demə, Mış da eşidir!</li>
-          <li>Vaxt bitəndə hamı birlikdə Mış-ı seçir.</li>
-          <li>Mış tutulsa, son şansı var: sözü tapsa, yenə qalib gəlir.</li>
-        </ol>
-        <div class="panel">
-          <h3>Xallar</h3>
-          <p>Bilənlər qalib gəlsə: hər biri <b>+1</b><br>Mış qalib gəlsə: hər Mış <b>+2</b></p>
-        </div>
-        <div class="panel">
-          <h3>Rejimlər</h3>
-          <p><b>Klassik</b> — Mış özünün Mış olduğunu bilir.<br><b>Gizli</b> — Mış-a oxşar söz düşür (məs. hamıya "Plov", ona "Makaron"). Mış olduğunu özü də bilmir!</p>
-        </div>
+        <ol>${['r1', 'r2', 'r3', 'r4', 'r5'].map(k => `<li>${t(k)}</li>`).join('')}</ol>
+        <div class="panel"><h3>${t('points')}</h3><p>${t('pointsT')}</p></div>
+        <div class="panel"><h3>${t('modes')}</h3><p>${t('modesT')}</p></div>
       </div>
-      <button class="btn" data-a="setup">Oyunçuları yaz</button>`;
+      <button class="btn" data-a="setup">${t('writePlayers')}</button>`;
   },
 
   setup() {
@@ -429,40 +565,45 @@ const V = {
     if (S.cfg.mis > mm) S.cfg.mis = mm;
     const names = S.players.map(s => s.trim().toLowerCase()).filter(Boolean);
     const dup = names.length !== new Set(names).size;
+    const cats = catsIn(LANG());
     return `
-      <div class="topbar"><div class="mini">${logo('')}</div><button class="link" data-a="home">Geri</button></div>
+      <div class="topbar"><div class="mini">${logo('')}</div><button class="link" data-a="home">${t('back')}</button></div>
       <div class="panel">
-        <h3>Oyunçular <small>${n} nəfər · ən az 3</small></h3>
+        <h3>${t('lang')}</h3>
+        ${langPicker()}
+      </div>
+      <div class="panel">
+        <h3>${t('players')} <small>${t('nPeople', n)}</small></h3>
         <div class="stack" id="plist">
-          ${S.players.map((p, i) => `<div class="pin"><input id="p${i}" data-i="${i}" maxlength="14" placeholder="Ad" value="${esc(p)}" autocomplete="off"><button class="icon-btn x" data-a="del" data-i="${i}" aria-label="Sil">×</button></div>`).join('')}
+          ${S.players.map((p, i) => `<div class="pin"><input id="p${i}" data-i="${i}" maxlength="14" placeholder="${t('namePh')}" value="${esc(p)}" autocomplete="off"><button class="icon-btn x" data-a="del" data-i="${i}" aria-label="${t('del')}">×</button></div>`).join('')}
         </div>
-        <button class="btn ghost sm" data-a="add" ${S.players.length >= 20 ? 'disabled' : ''}>+ Oyunçu əlavə et</button>
-        ${dup ? '<p class="warn">İki oyunçunun adı eynidir — fərqləndirin.</p>' : ''}
+        <button class="btn ghost sm" data-a="add" ${S.players.length >= 20 ? 'disabled' : ''}>${t('addPlayer')}</button>
+        ${dup ? `<p class="warn">${t('dup')}</p>` : ''}
       </div>
       <div class="panel">
-        <h3>Neçə Mış? <small>${n} oyunçuya ən çox ${mm}</small></h3>
-        <div class="stepper"><button class="icon-btn" data-a="mis-" aria-label="Azalt" ${S.cfg.mis <= 1 ? 'disabled' : ''}>−</button><span class="val">${S.cfg.mis}</span><button class="icon-btn" data-a="mis+" aria-label="Artır" ${S.cfg.mis >= mm ? 'disabled' : ''}>+</button></div>
-        ${S.cfg.mis >= mm ? `<p class="muted" style="font-size:14px">Daha çox Mış üçün oyunçu əlavə et (hər 2 oyunçuya 1 Mış).</p>` : ''}
+        <h3>${t('howMany')} <small>${t('maxFor', n, mm)}</small></h3>
+        <div class="stepper"><button class="icon-btn" data-a="mis-" aria-label="${t('less')}" ${S.cfg.mis <= 1 ? 'disabled' : ''}>−</button><span class="val">${S.cfg.mis}</span><button class="icon-btn" data-a="mis+" aria-label="${t('more')}" ${S.cfg.mis >= mm ? 'disabled' : ''}>+</button></div>
+        ${S.cfg.mis >= mm ? `<p class="muted" style="font-size:14px">${t('moreHint')}</p>` : ''}
       </div>
       <div class="panel">
-        <h3>Rejim</h3>
+        <h3>${t('mode')}</h3>
         <div class="seg">
-          <button class="opt ${S.cfg.mode === 'classic' ? 'on' : ''}" data-a="mode" data-v="classic"><b>Klassik</b>Mış özünü bilir, sözü bilmir</button>
-          <button class="opt ${S.cfg.mode === 'undercover' ? 'on' : ''}" data-a="mode" data-v="undercover"><b>Gizli</b>Mış-a oxşar söz düşür, özü də bilmir</button>
+          <button class="opt ${S.cfg.mode === 'classic' ? 'on' : ''}" data-a="mode" data-v="classic"><b>${t('classic')}</b>${t('classicD')}</button>
+          <button class="opt ${S.cfg.mode === 'undercover' ? 'on' : ''}" data-a="mode" data-v="undercover"><b>${t('under')}</b>${t('underD')}</button>
         </div>
-        ${S.cfg.mode === 'classic' ? `<div class="stack" style="gap:8px"><span style="font-weight:700">Mış-a ipucu</span><div class="seg seg3">${[['none', 'Yoxdur', 'Heç nə görmür'], ['cat', 'Kateqoriya', 'məs. Yemək'], ['near', 'Yaxın söz', 'məs. Plov → Makaron']].map(([v, b, d]) => `<button class="opt ${S.cfg.hint === v ? 'on' : ''}" data-a="hint" data-v="${v}"><b>${b}</b>${d}</button>`).join('')}</div></div>` : ''}
+        ${S.cfg.mode === 'classic' ? `<div class="stack" style="gap:8px"><span style="font-weight:700">${t('hintTitle')}</span><div class="seg seg3">${[['none', 'hNone', 'hNoneD'], ['cat', 'hCat', 'hCatD'], ['near', 'hNear', 'hNearD']].map(([v, b, d]) => `<button class="opt ${S.cfg.hint === v ? 'on' : ''}" data-a="hint" data-v="${v}"><b>${t(b)}</b>${t(d)}</button>`).join('')}</div></div>` : ''}
       </div>
       <div class="panel">
-        <h3>Kateqoriyalar <small>${S.cfg.cats.length}/${CATS.length}</small></h3>
-        <div class="chips">${CATS.map(c => `<button class="chip ${c.adult ? 'adult' : ''} ${S.cfg.cats.includes(c.id) ? 'on' : ''}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-        <div class="row" style="justify-content:space-between"><button class="link" data-a="catall">Hamısını seç</button>${S.cfg.cats.includes('adult') ? '<span class="warn" style="font-size:13px">18+ açıqdır — uşaqlarla oynamayın</span>' : '<span class="muted" style="font-size:13px">18+ yalnız böyüklər üçün</span>'}</div>
+        <h3>${t('cats')} <small>${S.cfg.cats.length}/${cats.length}</small></h3>
+        <div class="chips">${cats.map(c => `<button class="chip ${c.adult ? 'adult' : ''} ${S.cfg.cats.includes(c.id) ? 'on' : ''}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+        <div class="row" style="justify-content:space-between"><button class="link" data-a="catall">${t('selectAll')}</button>${S.cfg.cats.includes('adult') ? `<span class="warn" style="font-size:13px">${t('adultOn')}</span>` : `<span class="muted" style="font-size:13px">${t('adultOnly')}</span>`}</div>
       </div>
       <div class="panel">
-        <h3>Müzakirə vaxtı</h3>
-        <div class="stepper"><button class="icon-btn" data-a="min-" aria-label="Azalt">−</button><span class="val">${S.cfg.minutes}</span><span class="muted">dəqiqə</span><button class="icon-btn" data-a="min+" aria-label="Artır">+</button></div>
+        <h3>${t('time')}</h3>
+        <div class="stepper"><button class="icon-btn" data-a="min-" aria-label="${t('less')}">−</button><span class="val">${S.cfg.minutes}</span><span class="muted">${t('minutes')}</span><button class="icon-btn" data-a="min+" aria-label="${t('more')}">+</button></div>
       </div>
-      ${Object.keys(S.scores).length ? `<button class="link" data-a="reset">Xalları sıfırla</button>` : ''}
-      <button class="btn" data-a="play" ${n >= 3 && !dup ? '' : 'disabled'}>Oyuna başla</button>`;
+      ${Object.keys(S.scores).length ? `<button class="link" data-a="reset">${t('resetScores')}</button>` : ''}
+      <button class="btn" data-a="play" ${n >= 3 && !dup ? '' : 'disabled'}>${t('play')}</button>`;
   },
 
   pass() {
@@ -470,34 +611,34 @@ const V = {
     return `
       <div class="dots">${R.roles.map((_, j) => `<i class="${j < R.i ? 'done' : ''}"></i>`).join('')}</div>
       <div class="center">
-        <p class="eyebrow">Növbə</p>
+        <p class="eyebrow">${t('turn')}</p>
         <div class="big-name">${esc(p.name)}</div>
-        <p class="muted">Telefonu ona ver. Başqaları ekrana baxmasın.</p>
+        <p class="muted">${t('giveIt')}</p>
       </div>
-      <button class="btn" data-a="show">Kartımı göstər</button>`;
+      <button class="btn" data-a="show">${t('showCard')}</button>`;
   },
 
   show() {
     const R = S.round, p = R.roles[R.i];
     let back;
     if (p.mis && R.mode === 'classic') {
-      back = `<div class="face back mis"><span class="lbl">Sən</span><div class="word" style="font-size:clamp(48px,16vw,72px)">MIŞ</div>
-        <p class="sub">Sözü bilmirsən. Bilirmiş kimi et!</p>${R.hint === 'cat' || R.hint === true ? `<span class="hint">Kateqoriya: ${esc(catName(R.cat))}</span>` : R.hint === 'near' ? `<span class="hint">Yaxın söz: ${esc(R.fake)}</span>` : ''}</div>`;
+      back = `<div class="face back mis"><span class="lbl">${t('you')}</span><div class="word" style="font-size:clamp(48px,16vw,72px)">MIŞ</div>
+        <p class="sub">${t('misSub')}</p>${R.hint === 'cat' || R.hint === true ? `<span class="hint">${t('catHint')}: ${esc(catName(R.cat, R.lang))}</span>` : R.hint === 'near' ? `<span class="hint">${t('nearHint')}: ${esc(R.fake)}</span>` : ''}</div>`;
     } else {
       const w = p.mis ? R.fake : R.word;
-      back = `<div class="face back"><span class="lbl">Sənin sözün</span><div class="word">${esc(w)}</div>
-        <p class="sub">Sözü açıq demə. Mış-ı tap.</p></div>`;
+      back = `<div class="face back"><span class="lbl">${t('yourWord')}</span><div class="word">${esc(w)}</div>
+        <p class="sub">${t('wordSub')}</p></div>`;
     }
     const last = R.i === R.roles.length - 1;
     return `
       <div class="dots">${R.roles.map((_, j) => `<i class="${j <= R.i ? 'done' : ''}"></i>`).join('')}</div>
       <p class="eyebrow" style="text-align:center">${esc(p.name)}</p>
-      <div class="card-wrap"><div class="card" id="card" role="button" tabindex="0" aria-label="Kartı çevir">
-        <div class="face front"><div class="q">?</div><p class="muted" style="font-weight:700">Kartı açmaq üçün toxun</p></div>
+      <div class="card-wrap"><div class="card" id="card" role="button" tabindex="0" aria-label="${t('flip')}">
+        <div class="face front"><div class="q">?</div><p class="muted" style="font-weight:700">${t('tapOpen')}</p></div>
         ${back}
       </div></div>
       <div class="grow"></div>
-      <button class="btn" id="hide" data-a="hide" disabled>${last ? 'Gizlət — hamı baxdı' : 'Gizlət və ötür'}</button>`;
+      <button class="btn" id="hide" data-a="hide" disabled>${last ? t('hideLast') : t('hidePass')}</button>`;
   },
 
   talk() {
@@ -505,28 +646,28 @@ const V = {
     const alive = R.roles.filter(x => x.alive);
     const out = R.roles.filter(x => !x.alive);
     return `
-      <div class="topbar"><div class="mini">${logo('')}</div><span class="eyebrow">${alive.length} oyunçu</span></div>
+      <div class="topbar"><div class="mini">${logo('')}</div><span class="eyebrow">${t('nPlayers', alive.length)}</span></div>
       <div class="center">
         <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="arc" cx="60" cy="60" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - R.left / tot)}"/></svg><div class="t" id="tt"></div></div>
-        <div class="starter">İlk danışan: <b>${esc(R.first)}</b><br><span class="muted">Saat əqrəbi istiqamətində hər kəs bir ipucu desin.</span></div>
-        ${out.length ? `<p class="muted">Oyundan çıxıb: ${out.map(x => esc(x.name)).join(', ')}</p>` : ''}
+        <div class="starter">${t('first')}: <b>${esc(R.first)}</b><br><span class="muted">${t('clockwise')}</span></div>
+        ${out.length ? `<p class="muted">${t('outList')}: ${out.map(x => esc(x.name)).join(', ')}</p>` : ''}
       </div>
-      <div class="row"><button class="btn ghost" data-a="pause" id="pz">Fasilə</button><button class="btn ghost" data-a="plus">+30 san</button></div>
-      <button class="btn red" data-a="vote">Səsverməyə keç</button>`;
+      <div class="row"><button class="btn ghost" data-a="pause" id="pz">${t('pause')}</button><button class="btn ghost" data-a="plus">${t('plus30')}</button></div>
+      <button class="btn red" data-a="vote">${t('toVote')}</button>`;
   },
 
   vote() {
     const R = S.round;
     return `
       <div>
-        <p class="eyebrow">Səsvermə</p>
-        <h2 style="margin-top:6px">Kim Mış-dır?</h2>
-        <p class="muted" style="margin-top:6px">Birlikdə səs verin. Ən çox səs alanı seçin.</p>
+        <p class="eyebrow">${t('voteEye')}</p>
+        <h2 style="margin-top:6px">${t('voteTitle')}</h2>
+        <p class="muted" style="margin-top:6px">${t('voteSub')}</p>
       </div>
       <div class="vgrid">${R.roles.map((p, i) => `<button class="vbtn ${p.alive ? '' : 'out'} ${R.pick === i ? 'on' : ''}" data-a="pick" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>
       <div class="grow"></div>
-      <button class="btn red" data-a="accuse" ${R.pick == null ? 'disabled' : ''}>${R.pick == null ? 'Oyunçu seç' : esc(R.roles[R.pick].name) + ' — ifşa et'}</button>
-      <button class="link" data-a="retalk">Səslər bərabərdir — 1 dəqiqə də danışaq</button>`;
+      <button class="btn red" data-a="accuse" ${R.pick == null ? 'disabled' : ''}>${R.pick == null ? t('pickPlayer') : t('expose', esc(R.roles[R.pick].name))}</button>
+      <button class="link" data-a="retalk">${t('tie')}</button>`;
   },
 
   reveal() {
@@ -534,17 +675,16 @@ const V = {
     const classicCaught = p.mis && R.mode === 'classic';
     const c = aliveCount();
     let next;
-    if (classicCaught) next = `<button class="btn" data-a="toguess">Son şans: sözü tapsın</button>`;
-    else if (c.mis === 0) next = `<button class="btn" data-a="cont">Nəticəyə bax</button>`;
-    else if (c.mis >= c.civ) next = `<button class="btn" data-a="cont">Nəticəyə bax</button>`;
-    else next = `<button class="btn" data-a="cont">${p.mis ? 'Daha Mış var — davam' : 'Davam et'}</button>`;
+    if (classicCaught) next = `<button class="btn" data-a="toguess">${t('lastChanceBtn')}</button>`;
+    else if (c.mis === 0 || c.mis >= c.civ) next = `<button class="btn" data-a="cont">${t('seeResult')}</button>`;
+    else next = `<button class="btn" data-a="cont">${p.mis ? t('moreMis') : t('cont')}</button>`;
     return `
       <div class="center">
         <div class="big-name">${esc(p.name)}</div>
         <div id="vd" hidden class="stack" style="align-items:center">
-          <div class="verdict ${p.mis ? 'mis' : 'ok'} appear">${p.mis ? 'MIŞ idi!' : 'Mış deyildi'}</div>
-          ${p.mis && R.mode === 'undercover' ? `<p class="muted appear">Onun sözü: <b>${esc(R.fake)}</b></p>` : ''}
-          ${!p.mis ? `<p class="muted appear">Mış hələ aranızdadır…</p>` : ''}
+          <div class="verdict ${p.mis ? 'mis' : 'ok'} appear">${p.mis ? t('wasMis') : t('wasntMis')}</div>
+          ${p.mis && R.mode === 'undercover' ? `<p class="muted appear">${t('theirWord')}: <b>${esc(R.fake)}</b></p>` : ''}
+          ${!p.mis ? `<p class="muted appear">${t('stillHere')}</p>` : ''}
         </div>
       </div>
       <div id="nx" hidden class="stack">${next}</div>`;
@@ -553,15 +693,15 @@ const V = {
   guess() {
     const R = S.round, p = R.roles[R.out];
     if (!R.opts) {
-      const cat = CATS.find(c => c.id === R.cat);
+      const cat = catsIn(R.lang).find(c => c.id === R.cat);
       const pool = shuffle(cat.pairs.flat().filter(w => w !== R.word));
       R.opts = shuffle([R.word, ...pool.slice(0, 7)]);
     }
     return `
       <div class="center" style="flex:0">
-        <p class="eyebrow">Son şans</p>
+        <p class="eyebrow">${t('lastChance')}</p>
         <div class="big-name" style="font-size:clamp(30px,9vw,44px)">${esc(p.name)}</div>
-        <p class="muted">Telefonu ona ver. Hamının sözü hansı idi?</p>
+        <p class="muted">${t('guessSub')}</p>
       </div>
       <div class="guess-grid">${R.opts.map((w, i) => `<button class="vbtn" data-a="g" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
   },
@@ -570,54 +710,56 @@ const V = {
     const R = S.round;
     return `
       <div class="center">
-        <div class="verdict ${R.guessed ? 'mis' : 'ok'} appear">${R.guessed ? 'Tapdı!' : 'Tapmadı!'}</div>
-        <p class="muted">Söz: <b style="color:var(--mist)">${esc(R.word)}</b></p>
+        <div class="verdict ${R.guessed ? 'mis' : 'ok'} appear">${R.guessed ? t('found') : t('notFound')}</div>
+        <p class="muted">${t('word')}: <b style="color:var(--mist)">${esc(R.word)}</b></p>
       </div>
-      <button class="btn" data-a="cont">${R.guessed ? 'Nəticəyə bax' : 'Davam et'}</button>`;
+      <button class="btn" data-a="cont">${R.guessed ? t('seeResult') : t('cont')}</button>`;
   },
 
   end() {
     const R = S.round, civ = R.winner === 'civ', stop = R.winner === 'stop';
     const mises = R.roles.filter(x => x.mis).map(x => x.name);
+    const who = `${mises.map(esc).join(', ')} ${t('misWere', mises.length)}`;
     const head = stop
-      ? `<div class="banner stop appear"><p class="eyebrow" style="color:inherit">Xal yazılmadı</p><h1>Oyun dayandı</h1><p style="font-weight:700">${mises.map(esc).join(', ')} ${mises.length > 1 ? 'Mış idilər' : 'Mış idi'}</p></div>`
-      : null;
+      ? `<div class="banner stop appear"><p class="eyebrow" style="color:inherit">${t('noPoints')}</p><h1>${t('stopped')}</h1><p style="font-weight:700">${who}</p></div>`
+      : `<div class="banner ${civ ? 'civ' : 'mis'} appear">
+        <p class="eyebrow" style="color:inherit;opacity:.75">${civ ? t('caught') : t('escaped')}</p>
+        <h1>${civ ? t('civWin') : t('misWin', mises.length)}</h1>
+        <p style="font-weight:700">${who}</p>
+      </div>`;
     const board = Object.entries(S.scores).filter(([n]) => S.players.includes(n) || R.gained[n] != null).sort((a, b) => b[1] - a[1]);
     return `
-      ${head || `<div class="banner ${civ ? 'civ' : 'mis'} appear">
-        <p class="eyebrow" style="color:inherit;opacity:.75">${civ ? 'Mış tutuldu' : 'Mış qaçdı'}</p>
-        <h1>${civ ? 'Bilənlər qalib!' : (mises.length > 1 ? 'Mışlar qalib!' : 'Mış qalib!')}</h1>
-        <p style="font-weight:700">${mises.map(esc).join(', ')} ${mises.length > 1 ? 'Mış idilər' : 'Mış idi'}</p>
-      </div>`}
+      ${head}
       <div class="words">
-        <div><span class="eyebrow">Söz</span><b>${esc(R.word)}</b></div>
-        <div><span class="eyebrow">${R.mode === 'undercover' ? 'Mış-ın sözü' : 'Kateqoriya'}</span><b>${esc(R.mode === 'undercover' ? R.fake : catName(R.cat))}</b></div>
+        <div><span class="eyebrow">${t('word')}</span><b>${esc(R.word)}</b></div>
+        <div><span class="eyebrow">${R.mode === 'undercover' ? t('misWord') : t('category')}</span><b>${esc(R.mode === 'undercover' ? R.fake : catName(R.cat, R.lang))}</b></div>
       </div>
       <div class="panel">
-        <h3>Ümumi hesab</h3>
+        <h3>${t('total')}</h3>
         <div class="table">${board.map(([n, s]) => `<div class="trow"><span class="nm">${esc(n)}</span>${mises.includes(n) ? '<span class="tagm">MIŞ</span>' : ''}${R.gained[n] ? `<span class="plus">+${R.gained[n]}</span>` : ''}<span class="pts">${s}</span></div>`).join('')}</div>
       </div>
       <div class="grow"></div>
-      <button class="btn" data-a="play">Növbəti raund</button>
-      <button class="btn ghost" data-a="setup">Oyunçular və ayarlar</button>`;
+      <button class="btn" data-a="play">${t('nextRound')}</button>
+      <button class="btn ghost" data-a="setup">${t('setup')}</button>`;
   },
 };
 
 // ---------- render + events ----------
 const IN_GAME = ['pass', 'show', 'talk', 'vote', 'reveal', 'guess', 'guessed'];
 function render() {
-  $app.innerHTML = (IN_GAME.includes(S.screen) ? `<div class="quitbar"><button class="link" data-a="quit">✕ Oyunu bitir</button></div>` : '') + V[S.screen]()
-    + (S.quit ? `<div class="sheet-bg" data-a="stay"></div><div class="sheet" role="dialog" aria-label="Oyunu bitir">
-      <h2>Oyunu bitirək?</h2><p class="muted">Bu raund xal yazılmadan dayanacaq.</p>
-      <button class="btn red" data-a="stopshow">Mış-ı göstər və bitir</button>
-      <button class="btn ghost" data-a="stophome">Ana səhifəyə çıx</button>
-      <button class="btn" data-a="stay">Oyuna qayıt</button></div>` : '')
-    + (S.adultWarn ? `<div class="sheet-bg" data-a="adultno"></div><div class="sheet adultwarn" role="dialog" aria-label="18+ xəbərdarlığı">
-      <div class="badge18">18+</div><h2>18+ modu açıqdır</h2>
-      <p class="muted">Sözlər arasında böyüklər üçün açıq-saçıq sözlər ola bilər. Oyunçuların hamısı 18 yaşdan böyükdür?</p>
-      <button class="btn red" data-a="adultok">Hə, davam et</button>
-      <button class="btn ghost" data-a="adultoff">18+-ı söndür və başla</button>
-      <button class="link" data-a="adultno">Geri</button></div>` : '');
+  document.documentElement.lang = LANG();
+  $app.innerHTML = (IN_GAME.includes(S.screen) ? `<div class="quitbar"><button class="link" data-a="quit">${t('quit')}</button></div>` : '') + V[S.screen]()
+    + (S.quit ? `<div class="sheet-bg" data-a="stay"></div><div class="sheet" role="dialog" aria-label="${t('quitTitle')}">
+      <h2>${t('quitTitle')}</h2><p class="muted">${t('quitSub')}</p>
+      <button class="btn red" data-a="stopshow">${t('showEnd')}</button>
+      <button class="btn ghost" data-a="stophome">${t('toHome')}</button>
+      <button class="btn" data-a="stay">${t('backToGame')}</button></div>` : '')
+    + (S.adultWarn ? `<div class="sheet-bg" data-a="adultno"></div><div class="sheet adultwarn" role="dialog" aria-label="${t('adultWarnT')}">
+      <div class="badge18">18+</div><h2>${t('adultWarnT')}</h2>
+      <p class="muted">${t('adultWarn')}</p>
+      <button class="btn red" data-a="adultok">${t('adultOk')}</button>
+      <button class="btn ghost" data-a="adultoff">${t('adultOff')}</button>
+      <button class="link" data-a="adultno">${t('back')}</button></div>` : '');
   if (S.screen === 'setup') bindSetup();
   if (S.screen === 'show') bindCard();
   if (S.screen === 'talk') runTimer();
@@ -663,7 +805,7 @@ function runTimer() {
     tt.textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0');
     arc.style.strokeDashoffset = C * (1 - Math.min(1, l / tot));
     ring.classList.toggle('low', l <= 15);
-    const pz = document.getElementById('pz'); if (pz) pz.textContent = R.paused ? 'Davam' : 'Fasilə';
+    const pz = document.getElementById('pz'); if (pz) pz.textContent = R.paused ? t('resume') : t('pause');
   };
   draw();
   clearInterval(timer);
@@ -684,6 +826,7 @@ const ACT = {
   setup: () => go('setup'),
   home: () => go('home'),
   rules: () => go('rules'),
+  lang: el => { S.cfg.lang = el.dataset.v; save(); render(); },
   play: () => {
     S.players = S.players.map(s => s.trim()).filter(Boolean);
     if (S.players.length < 3) return go('setup');
@@ -718,7 +861,7 @@ const ACT = {
     const R = S.round;
     if (R.i < R.roles.length - 1) { R.i++; go('pass'); } else startTalk();
   },
-  pause: () => { S.round.paused = !S.round.paused; const pz = document.getElementById('pz'); if (pz) pz.textContent = S.round.paused ? 'Davam' : 'Fasilə'; },
+  pause: () => { S.round.paused = !S.round.paused; const pz = document.getElementById('pz'); if (pz) pz.textContent = S.round.paused ? t('resume') : t('pause'); },
   plus: () => { S.round.left += 30; },
   vote: () => { S.round.pick = null; go('vote'); },
   retalk: () => { S.round.left = 60; S.round.paused = false; go('talk'); },
@@ -743,7 +886,7 @@ $app.addEventListener('click', e => {
   const f = ACT[el.dataset.a]; if (f) f(el);
 });
 
-// ---------- boot (keeps a running game across live page updates) ----------
+// ---------- boot ----------
 function start(data) {
   load();
   if (data && data.S && data.S.screen) { S = data.S; }
